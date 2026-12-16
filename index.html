@@ -509,7 +509,7 @@ function drawAnn(d){
   else{e.style.width=a.w*z+'px';e.style.height=a.h*z+'px';
    if(a.t==='img'){const im=new Image();im.src=a.src;im.alt='';im.draggable=false;e.append(im)}
    else if(a.k==='box')e.style.border=Math.max(1,a.lw*z)+'px solid '+a.color;else e.style.background=a.color}
-  if(a.of&&!d.p.ann.some(x=>x.id===a.of))e.classList.add('gone');
+  if(a.of)e.classList.add('gone');
   if(sel===a.id){e.classList.add('sel');if(a.t!=='text'){const h=document.createElement('div');h.className='h';e.append(h)}}
   ov.append(e);
  }
