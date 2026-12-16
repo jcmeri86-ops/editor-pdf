@@ -1,9 +1,10 @@
 // Editor de PDF: works offline and receives files shared from the phone
-const V = 'pdfed-v1';
+const V = 'pdfed-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' so a new version never copies stale files from the browser's own cache
+  e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -30,11 +31,12 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (e.request.method !== 'GET') return;
-  // offline first; refresh the copy in the background so updates arrive on the next launch
-  const key = e.request.mode === 'navigate' ? 'index.html' : e.request;
+  // offline first; refresh the copy in the background (asking the server, not the browser cache)
+  const nav = e.request.mode === 'navigate', key = nav ? 'index.html' : e.request;
   e.respondWith((async () => {
     const c = await caches.open(V), hit = await c.match(key, { ignoreSearch: true });
-    const net = fetch(e.request).then(r => { if (r.ok) c.put(key, r.clone()); return r; }).catch(() => null);
+    const net = fetch(nav ? new Request(url.href.split('?')[0], { cache: 'no-cache' }) : new Request(e.request, { cache: 'no-cache' }))
+      .then(r => { if (r.ok) c.put(key, r.clone()); return r; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     return (await net) || new Response('Sin conexión', { status: 503 });
   })());
