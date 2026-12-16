@@ -161,7 +161,8 @@ body.t-edit .tl span:hover{background:rgba(18,64,224,.14);outline:1px solid rgba
  #thumbs{height:118px}
  .th .tc{max-height:56px}
  #zl{min-width:40px;text-align:center}
- #bSave{position:sticky;right:0;box-shadow:-10px 0 8px var(--blue)}
+ #bSave{position:sticky;right:0;z-index:2;box-shadow:-12px 0 10px var(--blue)}
+ #bSave:disabled{opacity:1;background:#aebdf2;border-color:#aebdf2;color:#4a63c4}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
