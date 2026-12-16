@@ -1,0 +1,24 @@
+EDITOR DE PDF - APP PARA EL MÓVIL
+=================================
+
+Publicarla gratis en GitHub Pages (se hace una sola vez, desde el ordenador)
+1. Crea una cuenta gratuita en https://github.com
+2. Pulsa "+" (arriba a la derecha) > "New repository".
+   Nombre: editor-pdf   ·   Marca "Public"   ·   Pulsa "Create repository".
+3. En la página que aparece, pulsa el enlace "uploading an existing file".
+   Arrastra TODOS los archivos de esta carpeta (no la carpeta, los archivos)
+   y pulsa "Commit changes".
+4. Ve a "Settings" > "Pages". En "Branch" elige "main" y "/ (root)" y pulsa "Save".
+5. Espera 1-2 minutos. Tu app estará en:
+   https://TU-USUARIO.github.io/editor-pdf/
+
+Instalarla en el móvil
+- Android (Chrome): abre esa dirección > menú ⋮ > "Instalar aplicación"
+  (o "Añadir a pantalla de inicio").
+- iPhone/iPad (Safari): abre esa dirección > botón Compartir > "Añadir a pantalla de inicio".
+
+Después funciona sin internet. Tus PDF nunca se suben: todo se hace en el móvil.
+En Android, al compartir un PDF desde WhatsApp, Gmail o Archivos aparece "Editor PDF".
+
+Para actualizarla: sube los archivos nuevos al mismo repositorio (reemplazan a los viejos).
+La app del móvil se actualiza sola la siguiente vez que la abras con internet.
