@@ -69,6 +69,7 @@ body.t-edit .ov .a{pointer-events:auto}
 body.t-text .ov{cursor:text}
 body.t-ink .ov,body.t-hl .ov,body.t-wo .ov,body.t-box .ov,body.t-img .ov{cursor:crosshair}
 .tl span{position:absolute;cursor:text;border-radius:2px}
+body .ov .a.gone{pointer-events:none!important}
 .a{position:absolute;touch-action:none}
 .a-text{white-space:pre;line-height:1.2;padding:0;cursor:move;min-width:4px;min-height:1em}
 .a-text[contenteditable]:not([contenteditable=false]){cursor:text;outline:1.5px dashed var(--blue);background:rgba(255,255,255,.4)}
@@ -508,6 +509,7 @@ function drawAnn(d){
   else{e.style.width=a.w*z+'px';e.style.height=a.h*z+'px';
    if(a.t==='img'){const im=new Image();im.src=a.src;im.alt='';im.draggable=false;e.append(im)}
    else if(a.k==='box')e.style.border=Math.max(1,a.lw*z)+'px solid '+a.color;else e.style.background=a.color}
+  if(a.of&&!d.p.ann.some(x=>x.id===a.of))e.classList.add('gone');
   if(sel===a.id){e.classList.add('sel');if(a.t!=='text'){const h=document.createElement('div');h.className='h';e.append(h)}}
   ov.append(e);
  }
@@ -583,12 +585,13 @@ async function textLayer(d){
  if(mode==='seltext'){d.tl.className='tl textLayer';d.tl.style.setProperty('--scale-factor',zoom);
   try{await J.renderTextLayer({textContentSource:tc,container:d.tl,viewport:pg.getViewport({scale:zoom,rotation:tot(p)}),textDivs:[]}).promise}catch(e){console.warn(e)}
   return}
- const fr=document.createDocumentFragment();
+ const fr=document.createDocumentFragment(),cov=p.ann.filter(a=>a.of);
  for(const it of tc.items){
   if(!it.str||!it.str.trim())continue;
   const t=J.Util.transform(vp.transform,it.transform),fh=Math.hypot(t[2],t[3]);
   if(!fh||Math.abs(t[1])>.02*fh||t[0]<0)continue;
-  const g={x:t[4],b:t[5],fh,w:it.width||it.str.length*fh*.5};
+  const g={x:t[4],b:t[5],fh,w:it.width||it.str.length*fh*.5},cx=g.x+g.w/2,cy=g.b-fh*.4;
+  if(cov.some(a=>cx>=a.x&&cx<=a.x+a.w&&cy>=a.y&&cy<=a.y+a.h))continue;
   const sp=document.createElement('span');Object.assign(sp.style,{left:g.x*zoom+'px',top:(g.b-fh*.93)*zoom+'px',width:g.w*zoom+'px',height:fh*1.17*zoom+'px'});
   sp.title=it.str;
   sp.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();let fo=null;try{fo=pg.commonObjs.get(it.fontName)}catch(e){}sp.remove();editText(d,g,it.str,(tc.styles[it.fontName]||{}).fontFamily||'',fo)};
@@ -608,7 +611,7 @@ async function editText(d,g,str,fam,fo){
  const fb=raw?famOf(raw):(/mono/i.test(fam)?'cour':/serif/i.test(fam)&&!/sans/i.test(fam)?'times':'helv');
  const size=Math.round(g.fh*10)/10;
  checkpoint();
- d.p.ann.push({id:nid++,t:'rect',k:'wo',x:g.x-1,y:g.b-g.fh*.95-1,w:g.w+2,h:g.fh*1.2+2,color:bg});
+ d.p.ann.push({id:nid++,t:'rect',k:'wo',x:g.x-1,y:g.b-g.fh*.95-1,w:g.w+2,h:g.fh*1.2+2,color:bg,of:nid});
  const a={id:nid++,t:'text',x:g.x,by:g.b,text:str,size,font:fb,fb,bold,italic,color:fg};
  d.p.ann.push(a);drawAnn(d);
  let key=null;
